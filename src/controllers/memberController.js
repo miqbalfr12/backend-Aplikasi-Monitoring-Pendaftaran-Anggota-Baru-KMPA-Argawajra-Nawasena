@@ -36,7 +36,8 @@ exports.getTasks = async (req, res) => {
 
     const tasks = await Task.findAll({ 
       where: { stage_id: stageIds },
-      include: [Stage]
+      include: [Stage],
+      order: [['order_num', 'ASC']]
     });
     const submissions = await TaskSubmission.findAll({ where: { user_id: req.user.id } });
     res.json({ tasks, submissions });

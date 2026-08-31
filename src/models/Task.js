@@ -22,6 +22,11 @@ const Task = sequelize.define('Task', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  order_num: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  }
 }, {
   timestamps: true,
   tableName: 'tasks',

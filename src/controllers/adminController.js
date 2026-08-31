@@ -81,7 +81,10 @@ exports.createTask = async (req, res) => {
 
 exports.getTasks = async (req, res) => {
   try {
-    const tasks = await Task.findAll({ include: [Stage] });
+    const tasks = await Task.findAll({ 
+      include: [Stage],
+      order: [['order_num', 'ASC']]
+    });
     res.json(tasks);
   } catch (error) {
     console.error(error);
@@ -140,5 +143,63 @@ exports.updateTask = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Terjadi kesalahan pada server' });
+  }
+};
+
+exports.deleteTask = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const task = await Task.findByPk(id);
+    if (!task) return res.status(404).json({ message: 'Tugas tidak ditemukan' });
+    await task.destroy();
+    res.json({ message: 'Tugas berhasil dihapus' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan pada server' });
+  }
+};
+
+exports.deleteStage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const stage = await Stage.findByPk(id);
+    if (!stage) return res.status(404).json({ message: 'Tahapan tidak ditemukan' });
+    await stage.destroy();
+    res.json({ message: 'Tahapan berhasil dihapus' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan pada server' });
+  }
+};
+
+exports.reorderTasks = async (req, res) => {
+  try {
+    const { items } = req.body;
+    if (!items || !Array.isArray(items)) {
+      return res.status(400).json({ error: 'Data items tidak valid' });
+    }
+    for (const item of items) {
+      await Task.update({ order_num: item.order_num }, { where: { id: item.id } });
+    }
+    res.json({ message: 'Urutan tugas berhasil diperbarui' });
+  } catch (error) {
+    console.error('Error reordering tasks:', error);
+    res.status(500).json({ error: 'Terjadi kesalahan pada server' });
+  }
+};
+
+exports.reorderStages = async (req, res) => {
+  try {
+    const { items } = req.body;
+    if (!items || !Array.isArray(items)) {
+      return res.status(400).json({ error: 'Data items tidak valid' });
+    }
+    for (const item of items) {
+      await Stage.update({ order_num: item.order_num }, { where: { id: item.id } });
+    }
+    res.json({ message: 'Urutan tahapan berhasil diperbarui' });
+  } catch (error) {
+    console.error('Error reordering stages:', error);
+    res.status(500).json({ error: 'Terjadi kesalahan pada server' });
   }
 };
